@@ -90,6 +90,47 @@ class GraduationStudentRecordServiceTest {
         savedEntity.ifPresent(studentRecordEntity -> assertEquals(graduationStudentRecordEntity.getStudentID(), studentRecordEntity.getStudentID()));
     }
 
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " ", "11"})
+    @Transactional
+    void testUpdateStudentRecord_AppliesValidGradeWhenExistingGradeIsMissingOrDifferent(String existingGrade) {
+        UUID studentID = UUID.randomUUID();
+        UUID schoolID = UUID.randomUUID();
+        DemographicStudent demStudent = createMockDemographicStudent("N", "REGULAR", "A", schoolID.toString());
+        demStudent.setGrade("12");
+        demStudent.setGradRequirementYear(null);
+        GraduationStudentRecordEntity existingEntity = createMockGraduationStudentRecordEntity(studentID, schoolID, "CUR");
+        existingEntity.setStudentGrade(existingGrade);
+        existingEntity.setStudentCitizenship("C");
+        existingEntity.setAdultStartDate(Date.valueOf("2018-01-01"));
+        existingEntity.setRecalculateProjectedGrad("N");
+        existingEntity.setRecalculateGradStatus("N");
+
+        var result = graduationStudentRecordService.updateStudentRecord(demStudent, createMockStudent(studentID.toString()), existingEntity);
+
+        assertEquals("12", result.getRight().getStudentGrade());
+        assertEquals("Y", result.getRight().getRecalculateProjectedGrad());
+        assertEquals("Y", result.getRight().getRecalculateGradStatus());
+        assertEquals("12", graduationStudentRecordRepository.findById(studentID).orElseThrow().getStudentGrade());
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " "})
+    @Transactional
+    void testUpdateStudentRecord_DoesNotOverwriteGradeWithMissingIncomingGrade(String incomingGrade) {
+        UUID studentID = UUID.randomUUID();
+        UUID schoolID = UUID.randomUUID();
+        DemographicStudent demStudent = createMockDemographicStudent("N", "REGULAR", "A", schoolID.toString());
+        demStudent.setGrade(incomingGrade);
+        GraduationStudentRecordEntity existingEntity = createMockGraduationStudentRecordEntity(studentID, schoolID, "CUR");
+
+        var result = graduationStudentRecordService.updateStudentRecord(demStudent, createMockStudent(studentID.toString()), existingEntity);
+
+        assertEquals("12", result.getRight().getStudentGrade());
+    }
+
     @Test
     @Transactional
     void testUpdateStudentRecord_RefreshesDemographicsFromStudentApi() {

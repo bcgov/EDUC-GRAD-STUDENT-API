@@ -688,15 +688,15 @@ public class GraduationStudentRecordService {
                 }
             }
             
-            if(StringUtils.isNotBlank(newStudentRecordEntity.getStudentGrade())) {
-                if (!newStudentRecordEntity.getStudentGrade().equalsIgnoreCase(demStudent.getGrade()) && demStudent.getStudentStatus().equalsIgnoreCase("A") && newStudentRecordEntity.getProgramCompletionDate() == null) {
+            if(StringUtils.isNotBlank(demStudent.getGrade())) {
+                if (!StringUtils.equalsIgnoreCase(newStudentRecordEntity.getStudentGrade(), demStudent.getGrade()) && demStudent.getStudentStatus().equalsIgnoreCase("A") && newStudentRecordEntity.getProgramCompletionDate() == null) {
                     newStudentRecordEntity.setStudentGrade(demStudent.getGrade());
                     projectedChangeCount++;
                     statusChangeCount++;
-                } else if (!newStudentRecordEntity.getStudentGrade().equalsIgnoreCase(demStudent.getGrade()) && demStudent.getStudentStatus().equalsIgnoreCase("A") && newStudentRecordEntity.getProgramCompletionDate() != null) {
+                } else if (!StringUtils.equalsIgnoreCase(newStudentRecordEntity.getStudentGrade(), demStudent.getGrade()) && demStudent.getStudentStatus().equalsIgnoreCase("A") && newStudentRecordEntity.getProgramCompletionDate() != null) {
                     newStudentRecordEntity.setStudentGrade(demStudent.getGrade());
                     projectedChangeCount++;
-                } else if (!newStudentRecordEntity.getStudentGrade().equalsIgnoreCase(demStudent.getGrade()) && demStudent.getStudentStatus().equalsIgnoreCase("T")) {
+                } else if (!StringUtils.equalsIgnoreCase(newStudentRecordEntity.getStudentGrade(), demStudent.getGrade()) && demStudent.getStudentStatus().equalsIgnoreCase("T")) {
                     newStudentRecordEntity.setStudentGrade(demStudent.getGrade());
                     statusChangeCount++;
                 }
