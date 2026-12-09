@@ -1059,6 +1059,24 @@ class EventHandlerServiceTest extends BaseIntegrationTest {
         assertThat(persisted.get(0).getFineArtsAppliedSkills()).isEqualTo("F");
     }
 
+    @Test
+    void givenMissingCoregCourse_ReplaceShouldReportCourseNotFound() throws Exception {
+        var course = createMockCourseStudent("N", "REPLACE");
+        var student = createmockStudent();
+        var studentID = UUID.fromString(student.getStudentID());
+        graduationStudentRecordRepository.save(createMockGraduationStudentRecordEntity(studentID, UUID.randomUUID()));
+        when(restUtils.getStudentByPEN(any(), any())).thenReturn(student);
+        when(restUtils.getCoursesByExternalID(any(), any())).thenReturn(null);
+        var event = Event.builder().eventType(EventType.PROCESS_STUDENT_COURSE_DATA)
+                .eventPayload(JsonUtil.getJsonStringFromObject(course)).build();
+
+        var exception = assertThrows(EntityNotFoundException.class,
+                () -> eventHandlerService.handleProcessStudentCourseDataEvent(event));
+
+        assertThat(exception.getMessage()).contains("CoregCoursesRecord", "courseCode", "courseLevel");
+        assertThat(studentCourseRepository.findByStudentID(studentID)).isEmpty();
+    }
+
     private StudentCourseEntity createStudentCourseEntity (UUID studentID, String courseId, String courseSession){
         StudentCourseEntity studentCourseEntity = new StudentCourseEntity();
         studentCourseEntity.setStudentID(studentID);
